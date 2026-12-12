@@ -103,7 +103,7 @@
       transform: translateY(-1px);
     }
 
-    /* Main Content Column (leaves clear room for right side panel on desktop) */
+    /* Main Content Column */
     .container {
       max-width: 780px;
       margin: 28px auto 56px;
@@ -227,18 +227,19 @@
       text-decoration: underline;
     }
 
-    /* Update Notes Side Panel pinned to the right on desktop */
+    /* Scrollable Update Notes Side Panel */
     .sidebar-container {
       position: fixed;
       top: 108px;
       right: 18px;
       width: 230px;
+      max-height: 62vh;
+      overflow-y: auto;
       background-color: var(--surface-white);
       border: 1px solid var(--sky-border);
       border-radius: 16px;
       box-shadow: var(--shadow-soft);
       padding: 15px 15px 17px;
-      overflow: visible;
       z-index: 35;
       font-size: 0.85em;
     }
@@ -249,6 +250,10 @@
       color: var(--sky-deep);
       padding-bottom: 7px;
       border-bottom: 2px solid var(--sky-accent);
+      position: sticky;
+      top: -15px;
+      background-color: var(--surface-white);
+      z-index: 2;
     }
 
     .sidebar-container p {
@@ -266,23 +271,30 @@
       margin-bottom: 10px;
     }
 
-    /* Keep tooltip inside viewport on right edge without clipping */
-    .sidebar-container .tooltip-text .tooltip-box {
-      width: 220px;
-      max-width: calc(100vw - 32px);
-      font-size: 12px !important;
-      line-height: 1.5 !important;
-      left: auto;
-      right: 0;
-      bottom: calc(100% + 8px);
-      transform: none;
-      z-index: 90;
+    /* Floating tooltip box positioned dynamically so scrolling never clips it */
+    .sidebar-floating-tooltip {
+      position: fixed;
+      visibility: hidden;
+      opacity: 0;
+      width: 150px;
+      max-width: calc(100vw - 24px);
+      background-color: var(--tooltip-bg);
+      color: var(--tooltip-ink);
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 7px;
+      line-height: 1.45;
+      z-index: 120;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      box-shadow: var(--shadow-pop);
+      border: 1px solid rgba(186, 230, 253, 0.4);
     }
 
-    .sidebar-container .tooltip-text .tooltip-box::after {
-      left: auto;
-      right: 24px;
-      margin-left: 0;
+    .sidebar-floating-tooltip.is-visible {
+      visibility: visible;
+      opacity: 1;
     }
 
     /* Contact Links */
@@ -314,7 +326,6 @@
       box-shadow: 0 8px 22px rgba(2, 132, 199, 0.14);
     }
 
-    /* Keep sidebar to the side on standard desktop/laptop screens; only stack on narrow screens */
     @media (max-width: 900px) {
       .container {
         max-width: 820px;
@@ -324,17 +335,8 @@
         position: static;
         width: auto;
         max-width: 820px;
+        max-height: 220px;
         margin: 0 auto 24px;
-      }
-
-      .sidebar-container .tooltip-text .tooltip-box {
-        left: 0;
-        right: auto;
-      }
-
-      .sidebar-container .tooltip-text .tooltip-box::after {
-        left: 24px;
-        right: auto;
       }
     }
 
@@ -381,12 +383,13 @@
       </p>
     </section>
 
-    <!-- Update Notes Side Panel -->
-    <aside class="sidebar-container">
+    <!-- Scrollable Update Notes Side Panel -->
+    <aside class="sidebar-container" id="update-notes-panel">
       <h3>更新公告</h3>
+      <p>20261212 - 《当你迷茫》：重新上传了部分文件；我尽量在年底前写完发展·七和十六。</p>
       <p>20261209 3/? - 孩子们我要坠机了。</p>
       <p>20261209 2/? - 《当你迷茫》：有些页面上目录的小标题会在发展·二十一上显示【更新中】——我懒得把前面的页面也重新上传了，没有在更新中。</p>
-      <p>20261209 1/? - 《当你迷茫》：更新了发展·十四至发展·二十二；其中，发展·十六仍在更新中，我看看能不能今晚更新。发展·七i之后肯定大概会找时间写的。以及，之后我要再休息一阵子，策划一下第三部分。</p>
+      <p>20261209 1/? - 《当你迷茫》：更新了发展·十四至发展·二十二；其中，发展·十六仍在更新中，我看看能不能今晚更新。发展·七之后肯定大概会找时间写的。以及，之后我要再休息一阵子，策划一下第三部分。</p>
       <p>20261124 - 修改了页面整体排版。《星空下》不小心被我炸了，目前在维护中；但你们如果直接输入链接的话有可能还能找到。《当你迷茫》已经在全力更新了，但肯定得等到十二月了。目前里面有些错误链接。</p>
       <span class="tooltip-text" style="color: #a5000e">
         <p>20261020 - 《星空下（上卷）》：已更新内容</p>
@@ -398,6 +401,11 @@
       <p>20261011 - 《当你迷茫》：修改了发展·十一的部分文本。短期内将会停更，下一次更新将会更新到发展的结局。</p>
       <p>20261009 - 《当你迷茫》：更新了发展·十二、发展·十三。</p>
     </aside>
+
+    <div class="sidebar-floating-tooltip" id="sidebar-note-tooltip">
+      因为和《当你迷茫》是同一个世界观的，为了防止剧透，我已经帮你把一些内容删了……不用担心哦，删的不多。哼，好好感谢我吧。<br>
+      ——Khae Alter 2026.10.20
+    </div>
 
     <section id="books">
       <h2>书库</h2>
@@ -413,11 +421,11 @@
         </div>
 
         <div class="novel">
-          <h3>星空下的你，如今在做什么？（上卷）</h3>
+          <h3>《星空下的你，如今在做什么？》（上卷）</h3>
           <p>你得到了好几卷残卷——不对，上面的字还在不断的变多，而且每次变化的位置都还在变。难道作者还在写吗？</p>
           <p>你勉强从好像是封面的页面上隐约看到了一行字：不定期不持续更新中，不按顺序更新，梦到哪儿写到哪儿。</p>
           <p>所以说……作者到底在干啥？为啥要跳着写？</p>
-          <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank">点击查阅→</a>
+          <a href="main_1_0.html" target="_blank">点击查阅→</a>
         </div>
       </div>
     </section>
@@ -448,5 +456,53 @@
       <p>© 2026 Epors-Usr | Powered by GitHub Pages</p>
     </footer>
   </div>
+
+  <script>
+    (function () {
+      const trigger = document.getElementById('sidebar-note-trigger');
+      const box = document.getElementById('sidebar-note-tooltip');
+      const panel = document.getElementById('update-notes-panel');
+      if (!trigger || !box || !panel) return;
+
+      let active = false;
+
+      function placeTooltip() {
+        if (!active) return;
+        const rect = trigger.getBoundingClientRect();
+        const boxRect = box.getBoundingClientRect();
+        const boxWidth = boxRect.width || 150;
+        const boxHeight = boxRect.height || 50;
+
+        let left = rect.right - boxWidth;
+        if (left < 12) left = 12;
+        if (left + boxWidth > window.innerWidth - 12) {
+          left = window.innerWidth - boxWidth - 12;
+        }
+
+        let top = rect.top - boxHeight - 8;
+        if (top < 12) {
+          top = rect.bottom + 8;
+        }
+
+        box.style.left = `${left}px`;
+        box.style.top = `${top}px`;
+      }
+
+      trigger.addEventListener('mouseenter', () => {
+        active = true;
+        box.classList.add('is-visible');
+        placeTooltip();
+      });
+
+      trigger.addEventListener('mouseleave', () => {
+        active = false;
+        box.classList.remove('is-visible');
+      });
+
+      panel.addEventListener('scroll', placeTooltip, { passive: true });
+      window.addEventListener('scroll', placeTooltip, { passive: true });
+      window.addEventListener('resize', placeTooltip);
+    })();
+  </script>
 </body>
 </html>
