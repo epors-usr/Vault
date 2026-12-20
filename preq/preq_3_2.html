@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>当你迷茫时，请在世界的尽头唱响这首歌</title>
+  <link rel="icon" type="image/x-icon" href="Khaeoz.png">
+  <style>
+    :root {
+      --sky-deep: #0c4a6e;
+      --sky-primary: #0284c7;
+      --sky-accent: #38bdf8;
+      --sky-tint: #f0f9ff;
+      --sky-wash: #e0f2fe;
+      --sky-border: #bae6fd;
+      --paper-white: #ffffff;
+      --ink-reading: #1e293b;
+      --ink-muted: #64748b;
+      --tooltip-bg: #0c4a6e;
+      --tooltip-ink: #f8fafc;
+      --shadow-sheet: 0 6px 24px rgba(12, 74, 110, 0.08);
+      --shadow-toc: 0 10px 26px rgba(12, 74, 110, 0.14);
+      --shadow-pop: 0 12px 26px rgba(12, 74, 110, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+      background-color: var(--sky-tint);
+      color: var(--ink-reading);
+      line-height: 1.85;
+    }
+
+    /* Soft Rounded Top Bar */
+    .top-bar-wrap {
+      max-width: 1220px;
+      margin: 14px auto 0;
+      padding: 0 18px;
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+    }
+
+    header.site-header {
+      background: linear-gradient(135deg, var(--sky-deep) 0%, var(--sky-primary) 65%, var(--sky-accent) 100%);
+      padding: 10px 22px;
+      color: var(--paper-white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.18);
+    }
+
+    header.site-header h1 {
+      font-size: 1.25em;
+      font-weight: bold;
+    }
+
+    header.site-header a {
+      color: var(--paper-white);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header.site-header a:hover {
+      text-decoration: underline;
+    }
+
+    header.site-header img {
+      width: 38px;
+      height: 38px;
+      max-width: 128px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: var(--paper-white);
+    }
+
+    /* Stage with centered narrow reading sheet & slightly overlapping TOC sidebar */
+    .reader-stage {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      margin: 32px auto 56px;
+      padding: 0 16px;
+    }
+
+    /* Slightly smaller TOC sidebar overlapping left margin of the text panel */
+    .toc-sidebar {
+      width: 18.5%;
+      min-width: 185px;
+      max-height: 54vh;
+      margin-top: 44px;
+      margin-right: -32px; /* Overlaps the left edge of .reader-sheet without reaching text */
+      position: sticky;
+      top: 96px;
+      overflow-y: auto;
+      background-color: var(--sky-wash);
+      border: 1px solid var(--sky-border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      box-shadow: var(--shadow-toc);
+      z-index: 20;
+      font-size: 0.9em;
+    }
+
+    .toc-sidebar h3 {
+      font-size: 14px;
+      color: var(--sky-deep);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--sky-primary);
+    }
+
+    .toc-sidebar ul {
+      list-style: none;
+    }
+
+    .toc-sidebar a {
+      color: var(--ink-reading);
+      text-decoration: none;
+      display: block;
+      border-radius: 5px;
+      transition: background-color 0.18s ease, color 0.18s ease;
+      line-height: 1.35;
+    }
+
+    .toc-sidebar a:hover {
+      background-color: var(--paper-white);
+      color: var(--sky-primary);
+    }
+
+    .index-title-l1 {
+      font-size: 12.5px;
+      font-weight: bold;
+      margin-top: 8px;
+      margin-bottom: 3px;
+    }
+
+    .index-title-l1 > a {
+      padding: 5px 6px;
+      color: var(--sky-deep);
+    }
+
+    .index-sub-list {
+      padding-left: 10px;
+      border-left: 2px solid var(--sky-accent);
+      margin-left: 6px;
+      margin-bottom: 6px;
+    }
+
+    .index-title-l2 {
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .index-title-l2 > a {
+      padding: 3px 6px;
+      color: var(--ink-muted);
+    }
+
+    /* Centered, compact white reading panel with generous outer proportions */
+    .reader-sheet {
+      width: 54%;
+      min-width: 320px;
+      background-color: var(--paper-white);
+      border: 1px solid var(--sky-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sheet);
+      padding: 38px 42px 38px 54px; /* Extra left padding clears the overlapping TOC box */
+      position: relative;
+      z-index: 10;
+    }
+
+    .chapter-header {
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--sky-border);
+    }
+
+    .chapter-header h1 {
+      font-size: 24px;
+      color: var(--sky-deep);
+      letter-spacing: 1px;
+    }
+
+    .story-body p {
+      margin-bottom: 16px;
+      text-align: justify;
+      font-size: 15.5px;
+    }
+
+    /* Inline Hover Tooltips */
+    .tooltip-text {
+      position: relative;
+      display: inline-block;
+      color: var(--sky-primary);
+      cursor: pointer;
+    }
+
+    .tooltip-text:hover {
+      text-decoration: underline;
+    }
+
+    .tooltip-text .tooltip-box {
+      visibility: hidden;
+      opacity: 0;
+      width: max-content;
+      max-width: 300px;
+      background-color: var(--tooltip-bg);
+      color: var(--tooltip-ink);
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 8px;
+
+      /* Reset inherited heading/superscript styles */
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+      font-weight: normal !important;
+      font-style: normal !important;
+      white-space: normal;
+
+      position: absolute;
+      z-index: 999;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      box-shadow: var(--shadow-pop);
+    }
+
+    .tooltip-text .tooltip-box::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: var(--tooltip-bg) transparent transparent transparent;
+    }
+
+    .tooltip-text:hover .tooltip-box {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Footnotes Block */
+    .footnotes {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--sky-border);
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .footnotes p {
+      margin-bottom: 10px;
+    }
+
+    /* Bottom Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--sky-border);
+    }
+
+    .pagination a {
+      display: inline-block;
+      padding: 9px 18px;
+      background-color: var(--sky-tint);
+      color: var(--sky-primary);
+      border: 1px solid var(--sky-border);
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: bold;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .pagination a:hover {
+      background-color: var(--sky-primary);
+      color: var(--paper-white);
+      border-color: var(--sky-primary);
+    }
+
+    @media (max-width: 960px) {
+      .reader-stage {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toc-sidebar {
+        width: 100%;
+        max-height: 240px;
+        margin-top: 0;
+        margin-right: 0;
+        margin-bottom: 18px;
+        position: static;
+      }
+
+      .reader-sheet {
+        width: 100%;
+        padding: 28px 22px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header.site-header {
+        border-radius: 20px;
+        padding: 10px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MODULE 1: SOFT ROUNDED TOP HEADER -->
+  <div class="top-bar-wrap">
+    <header class="site-header">
+      <nav>
+        <h1><a href="/index.html"><img src="Khaeoz.png" alt="Kh">Khaeoz_Theory</a></h1>
+      </nav>
+    </header>
+  </div>
+
+  <div class="reader-stage">
+
+    <!-- MODULE 2: COMPACT OVERLAPPING TABLE OF CONTENTS SIDEBAR -->
+    <aside class="toc-sidebar">
+      <h3>目录索引</h3>
+      <ul>
+	<li class="index-title-l1">
+	<a href = "preq_0.html">当你迷茫时，请在世界的尽头唱响这首歌</a>
+	</li>
+
+	<li class="index-title-l1">
+	<a href = "preq_1.html">序奏 永夜与月之光辉</a>
+	<ul class="index-sub-list">
+		<li class="index-title-l2"><a href=preq_1_0.html>一</a></li>
+		<li class="index-title-l2"><a href=preq_1_1.html>二</a></li>
+		<li class="index-title-l2"><a href=preq_1_2.html>三</a></li>
+		<li class="index-title-l2"><a href=preq_1_3.html>四</a></li>
+		<li class="index-title-l2"><a href=preq_1_4.html>五</a></li>
+		<li class="index-title-l2"><a href=preq_1_5.html>六</a></li>
+		<li class="index-title-l2"><a href=preq_1_6.html>七</a></li>
+		<li class="index-title-l2"><a href=preq_1_7.html>八</a></li>
+		<li class="index-title-l2"><a href=preq_1_8.html>九</a></li>
+		<li class="index-title-l2"><a href=preq_1_9.html>十</a></li>
+		<li class="index-title-l2"><a href=preq_1_10.html>十一</a></li>
+		<li class="index-title-l2"><a href=preq_1_11.html>十二</a></li>
+	</ul>
+	</li>
+
+	<li class="index-title-l1">
+	<a href = "preq_2.html">呈示 星空之下的世界</a>
+	<ul class="index-sub-list">
+		<li class="index-title-l2"><a href=preq_2_0.html>一</a></li>
+		<li class="index-title-l2"><a href=preq_2_1.html>二</a></li>
+		<li class="index-title-l2"><a href=preq_2_2.html>三</a></li>
+		<li class="index-title-l2"><a href=preq_2_3.html>四【存在待更新内容】</a></li>
+		<li class="index-title-l2"><a href=preq_2_4.html>五</a></li>
+		<li class="index-title-l2"><a href=preq_2_5.html>六</a></li>
+		<li class="index-title-l2"><a href=preq_2_6.html>七</a></li>
+		<li class="index-title-l2"><a href=preq_2_7.html>八</a></li>
+		<li class="index-title-l2"><a href=preq_2_8.html>九</a></li>
+		<li class="index-title-l2"><a href=preq_2_9.html>十</a></li>
+		<li class="index-title-l2"><a href=preq_2_10.html>十一</a></li>
+		<li class="index-title-l2"><a href=preq_2_11.html>十二</a></li>
+		<li class="index-title-l2"><a href=preq_2_12.html>十三</a></li>
+		<li class="index-title-l2"><a href=preq_2_13.html>十四</a></li>
+		<li class="index-title-l2"><a href=preq_2_14.html>十五</a></li>
+		<li class="index-title-l2"><a href=preq_2_15.html>十六</a></li>
+		<li class="index-title-l2"><a href=preq_2_16.html>十七</a></li>
+		<li class="index-title-l2"><a href=preq_2_17.html>十八</a></li>
+		<li class="index-title-l2"><a href=preq_2_18.html>十九</a></li>
+		<li class="index-title-l2"><a href=preq_2_19.html>二十</a></li>
+		<li class="index-title-l2"><a href=preq_2_20.html>二十一</a></li>
+		<li class="index-title-l2"><a href=preq_2_21.html>二十二</a></li>
+		<li class="index-title-l2"><a href=preq_2_22.html>二十三</a></li>
+		<li class="index-title-l2"><a href=preq_2_23.html>二十四</a></li>
+		<li class="index-title-l2"><a href=preq_2_24.html>二十五【有可能要改】</a></li>
+		<li class="index-title-l2"><a href=preq_2_25.html>二十六</a></li>
+		<li class="index-title-l2"><a href=preq_2_26.html>二十七</a></li>
+		<li class="index-title-l2"><a href=preq_2_27.html>二十八</a></li>
+		<li class="index-title-l2"><a href=preq_2_28.html>二十九</a></li>
+	</ul>
+	</li>
+
+	<li class="index-title-l1">
+	<a href = "preq_3.html">发展 蔚蓝倒映出繁星</a>
+	<ul class="index-sub-list">
+		<li class="index-title-l2"><a href=preq_3_0.html>一</a></li>
+		<li class="index-title-l2"><a href=preq_3_1.html>二</a></li>
+		<li class="index-title-l2"><a href=preq_3_2.html>三</a></li>
+		<li class="index-title-l2"><a href=preq_3_3.html>四</a></li>
+		<li class="index-title-l2"><a href=preq_3_4.html>五</a></li>
+		<li class="index-title-l2"><a href=preq_3_5.html>六</a></li>
+		<li class="index-title-l2"><a href=preq_3_6.html>七【战斗场面即使我都已经做过减负了还是憋不出来，暂时跳过吧】</a></li>
+		<li class="index-title-l2"><a href=preq_3_7.html>八</a></li>
+		<li class="index-title-l2"><a href=preq_3_8.html>九</a></li>
+		<li class="index-title-l2"><a href=preq_3_9.html>十</a></li>
+		<li class="index-title-l2"><a href=preq_3_10.html>十一</a></li>
+		<li class="index-title-l2"><a href=preq_3_11.html>十二</a></li>
+		<li class="index-title-l2"><a href=preq_3_12.html>十三</a></li>
+		<li class="index-title-l2"><a href=preq_3_13.html>十四</a></li>
+		<li class="index-title-l2"><a href=preq_3_14.html>十五</a></li>
+		<li class="index-title-l2"><a href=preq_3_15.html>十六【暂略】</a></li>
+		<li class="index-title-l2"><a href=preq_3_16.html>十七</a></li>
+		<li class="index-title-l2"><a href=preq_3_17.html>十八</a></li>
+		<li class="index-title-l2"><a href=preq_3_18.html>十九</a></li>
+		<li class="index-title-l2"><a href=preq_3_19.html>二十</a></li>
+		<li class="index-title-l2"><a href=preq_3_20.html>二十一</a></li>
+		<li class="index-title-l2"><a href=preq_3_21.html>二十二</a></li>
+		<li class="index-title-l2"><a href=preq_3_22.html>二十三</a></li>
+	</ul>
+	</li>
+
+	<li class="index-title-l1">
+	<a href = "preq_4.html">再现 少女触及了天空</a>
+	<ul class="index-sub-list">
+		<li class="index-title-l2"><a href=preq_4_0.html>一</a></li>
+	</ul>
+	</li>
+
+	<li class="index-title-l1">
+	<a href = "preq_5.html">后记</a>
+	<ul class="index-sub-list">
+		<li class="index-title-l2"><a href=preq_5_0.html>一</a></li>
+		<li class="index-title-l2"><a href=preq_5_1.html>二</a></li>
+		<li class="index-title-l2"><a href=preq_5_2.html>三【施工中】</a></li>
+		<li class="index-title-l2"><a href=preq_5_3.html>四</a></li>
+	</ul>
+	</li>
+
+
+      </ul>
+    </aside>
+
+    <!-- MODULE 3: CENTERED READING SHEET -->
+    <main class="reader-sheet">
+
+      <!-- 3A. Chapter Title -->
+      <header class="chapter-header">
+	<h1>三</h1>
+
+      </header>
+
+      <!-- 3B. Chapter Paragraphs -->
+      <article class="story-body">
+	<p>薇莉塔把那条红色的裙子脱了下来，躺到了床上。“我在干些什么啊？真的是……”外面的天已经快黑了。</p>
+	<p>这里并没有城市的天际线，也没有远处的景色。这和她曾待过的两个地方都不一样。毕竟，这里很难被算作城市。</p>
+	<p>原本的计划被打得一团糟，虽说她原本也不确定那计划到底会不会有用。说到底，她的确喜欢着谬萨，但这真的是她所希望的吗？最终，她依然还是下定了决心，换上了那条白色的连衣裙。明明已经过去三年多了，但穿过那条裙子的次数两只手就能数得过来。</p>
+	<p>“走吧。”</p>
+	<p><br></p>
+	<p>街道上充满了人。薇莉塔站在了店门口，看着来来往往的人群。灯光是温暖的，橙红色的。不知道为何，街道上弥漫的香气让她想起了夕阳，虽说太阳应该早就落下了。</p>
+	<p>这幅景色，和几年前，仍在故乡时，少女变装走在街道上的景色似乎别无二致。不过这次，少女应该没那么迷茫了。</p>
+	<p>虽说这里并不能称得上是城市，但在这一区块还是很热闹的。</p>
+	<p>在来往的人群中，少女捕捉到了一个重要的身影。“谬萨！”</p>
+	<p>青年从人海之中挤了过来，略显尴尬地站在了少女面前。“啊，薇莉塔，你在这里啊。让你久等了吧。”他挠了挠头，随后向另一边看去。“你这条裙子……还蛮适合的嘛。”</p>
+	<p>“哈？之前不是在你面前穿过的吗？”嘴上是这么说的，但能被喜欢的人夸赞，还是很开心。以及……她用这句话避开了那略微有点棘手的问题。谬萨是准时到的……她不想让谬萨知道自己已经在这里等了半个小时了。</p>
+	<p>“毕竟，上次我什么都没说嘛。”他依旧无法直视站在前面的少女。</p>
+	<p>“啊……”薇莉塔的脸又热起来了。她低下了头，紧紧地抓住了手中的提包。虽说过去了那么久，她依然不确定这个拟态究竟是好事还是坏事。但她确信心中的那情感不是虚构的。“我们，进去吧……”</p>
+	<p><br></p>
+	<p>时光总是过去的很快。虽说从身体机能上来说，少女不可能会喝醉，但她的确想不起来先前发生了些什么。</p>
+	<p>不过，坐在她身旁的青年就不一样了。谬萨的酒量可不是一般的差。他趴在了桌子上，双眼早已经合拢了。薇莉塔想不起来对方喝了多少杯了，但按照过往经验，应该连她自己的一半都还没到。</p>
+	<p>她喝掉了杯里最后还剩下的一点酒。是很浓烈的酒。少女不会醉，但喝下去的时候还是会有那一瞬间的灼烧感。</p>
+	<p>“喂，谬萨，别就那么喝醉了啊。”她摇了摇青年的肩膀。“喂！醒醒啊。”</p>
+	<p>“啊……墨勒蒂吗……”他妹妹的名字。那是他妹妹的名字。“让我再睡一会儿……”</p>
+	<p>“真的是，明明酒量这么差，还一直跑来喝酒。”薇莉塔摸了摸谬萨的头。或许，即使是天才，也会想要沉浸在过去的梦中。他被遗忘在了过去。但少女绝不会忘记他，绝对。所以，她才需要把那人从回忆之中拉出来。“一直以来，都辛苦你了。不过，怎么喝的这么醉啊……”</p>
+	<p>是啊，怎么喝的这么醉啊？雅辛缇给她的计划中，把谬萨灌醉是最重要的一步。把他灌醉……不过，看着他现在神智不清的模样，少女也是松了一口气。至少，应该不会发生什么事情了。应该。</p>
+	<p>心中，还是有些许失望——不对不对，怎么想都不对。就算能够有更加亲密的接触，这种想法肯定也是不对的。</p>
+	<p>谬萨从昏迷中微微睁开了半只眼睛。“啊，是薇莉塔啊……抱歉，我前面是不是彻底晕过去了？”他的声音有点软绵绵的，似乎仍在遥远的梦中。“我彻底晕过去的话，是不是对你和雅辛蒂芙娅的计划……不太好？”</p>
+	<p>“好啦，既然彻底晕过去了就不要醒来嘛！你知道我刚才肯定松了一口气的。”她将仍在手中的杯子放了下来。“那个，埋单！”</p>
+	<p><br></p>
+	<p>“抱歉啦，喝的那么醉，还得让你背回去。”谬萨在少女的背上说道。他的声音仍然毫无力气，似在遥远之处。</p>
+	<p>薇莉塔叹了口气。“我都说了，既然你都晕过去了，就别醒来了好吗？”在心底，少女并不希望对方此时还有着神智。至少，这样子，就有借口不把计划进行到底了。“别让我犹豫不决嘛。”</p>
+	<p>“那个……薇莉塔……我会不会有点重啊？”</p>
+	<p>“都说了！喝醉的人好好晕过去就行了！”少女望着天空中的月亮。她知道，那只是天穹上的投影。那皎洁的月亮只是天穹上的投影。似乎，是因为在人们仍行于地球的时候，那颗月亮就默默地守望着所有人。因此，这些虚假的天穹上才会有着那颗月亮的倒影。</p>
+	<p>虽是虚假的天空，但少女却并没有那么地在意。她已经拥抱过了天空，真实的天空。她也明白，那虚假未必不能成为真实。</p>
+	<p>那夜空，好像四年前的夜晚啊。那个夜晚。</p>
+	<p><br></p>
+	<p>薇莉塔将谬萨摆在了床上，身上的负担在一瞬间之中减轻了不少。</p>
+	<p>她看向了镜子里的自己。除了因昏暗的管线而看不清细节外，和早些时候没什么区别。不过，好像有泪水逐渐从眼角流了下来。为什么……为什么……为什么会哭呢？</p>
+	<p>“嗯嗯嗯……奇怪……不是我的床啊……”谬萨在后面迷糊地说了几句。</p>
+	<p>薇莉塔笑了笑。她抹去了眼角的泪水，向身后的床走去。她坐了下来。</p>
+	<p><br></p>
+	<p>谬萨从昏迷之中迷糊地睁开了眼。眼前的世界仿佛在闪烁一般，又模糊不清。整个世界都在摇晃。但在那摇晃的世界中，他似乎看清了一个人影。</p>
+	<p>摇晃程度稍微停下了些许。他似乎看清了对方是谁。“薇莉塔？”</p>
+	<p>“啊，谬萨，你醒了啊。”少女坐在了青年的肚子上——也不完全算是。至少，她只把少部分的重量压在了青年的肚子上。“你感觉还好吗？”</p>
+	<p>“抱歉啊，薇莉塔。我应该……还没醒。”青年眼中的世界仍是摇晃的。“我好像看到你坐在了我的身上。我好像……不在我房间里？”</p>
+	<p>薇莉塔抓住了谬萨的肩膀。两对瞳孔注视着对方。“嗯。好像是呢。”忽然间，她将脸凑了上去。她吻住了他。</p>
+	<p>“唔！”</p>
+	<p>少女自己也不明白为什么会忽然吻住对方。此刻的她是清醒的。她不会喝醉，媚药什么的……她也没用。况且，她也不确定媚药对自己是否有效……应该不会有效果。因此，此刻的她一定是清醒的。</p>
+	<p>她会吻住对方，一定是因为喜欢。但她从被谬萨识破了之后就没有把计划进行到底的打算。说到底……她为什么会把谬萨带回到自己的房间呢？难道，她内心深处也渴望着这种接触嘛？</p>
+	<p>没人知道这唇间的拥抱持续了多久。但最终，谬萨还是把少女推了开来。两人就那样注视着对方。从他瞪大的眼睛看来，应该是彻底清醒了。</p>
+	<p>“啊……”少女回味着唇间的感受。“好重的酒味啊。”她不确定那是自己的还是谬萨的。更有可能的是两者都是。</p>
+	<p>“刚才那是……”少女的确吻住了他，即使并没有开启仪式的需求。那也并不是仪式的一部分。换句话说，少女就是想要亲吻对方。青年皱了皱眉头。“雅辛蒂芙娅应该不是那么教你的吧。如果是她的话，肯定会选择更加激烈的吻吧。”</p>
+	<p>二人刚才并没有进行雅辛缇曾提到的，大人的深吻。那只是唇间简单的拥抱，仅此而已。“啊，难道你还想要更加激烈的吗？”薇莉塔感觉自己变得好像不像自己了。</p>
+	<p>“没有的事！”他的语气中好像有着些许不满。“我……”</p>
+	<p>“这样啊。”二人依然这样注视着对方。“谬萨……你，讨厌我吗？讨厌强行把契约条件改为亲吻的我吗？”她的脸凑得更近了。</p>
+	<p>谬萨把头转了过去。“只能说……如果对象不是你的话，我才不可能会和使骸用虚构术式定下那种乱七八糟的契约呢。”光线很昏暗，但薇莉塔依旧能勉强地看到他的脸庞。他的脸已经红透了。那是少女第一次看到青年露出这种表情。</p>
+	<p>“诶？这算啥啊？是在表白吗？”</p>
+	<p>“才不是呢……”他闭上了眼。“那个，薇莉塔……你能不要再坐在我身上了吗？虽然前面那一瞬间清醒了一下……但我也快坚持不住了……”声音变得越来越小。</p>
+	<p>“谬萨……谬萨？”</p>
+	<p>彻底没有声音了。</p>
+	<p>薇莉塔低下了头。“彻底晕过去了呢……还好晕过去了……”她捂住了自己的脸颊。“还好晕过去了……”</p>
+	<p>她知道，自己的理性也马上就要耗尽了。</p>
+	<p>“墨勒蒂……墨勒蒂……”微弱的声音在呼声中想起。那是青年对过往的思念。</p>
+	<p>少女的脸上露出了微笑。“谬萨，祝你今晚，做个好梦。”</p>
+	<p><br></p>
+	<p>少女从浴室里走了出来。头发还稍微有点潮湿，但她从以前开始就没有那么在意过这种事情。虽说谬萨还躺在外边，但估计在明早前都不会醒来了。不过她还是选择了用毛巾裹在了身上。</p>
+	<p>月光依然是明亮的。</p>
+	<p>“薇莉塔……谢谢你……”她身旁传来了谬萨在睡梦中的呻吟。</p>
+	<p>她在床的另一侧上躺了下来，随后闭上了眼。她相信今后能拾起更多的幸福。</p>
+
+      </article>
+
+      <!-- 3C. Footnotes Block -->
+      <section class="footnotes" aria-label="注释">
+        <!-- footnotes -->
+      </section>
+
+      <!-- 3D. Chapter Navigation -->
+      <nav class="pagination" aria-label="章节翻页">
+<a href = "preq_3_1.html">&laquo; 上一段</a>
+<a href = "preq_3_3.html">下一段 &raquo;</a>
+      </nav>
+
+    </main>
+  </div>
