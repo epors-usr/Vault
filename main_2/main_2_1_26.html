@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>「星空下的你，如今在做什么？」中卷</title>
+  <link rel="icon" type="image/x-icon" href="Khaeoz.png">
+  <style>
+    :root {
+      --sky-deep: #0c4a6e;
+      --sky-primary: #0284c7;
+      --sky-accent: #38bdf8;
+      --sky-tint: #f0f9ff;
+      --sky-wash: #e0f2fe;
+      --sky-border: #bae6fd;
+      --paper-white: #ffffff;
+      --ink-reading: #1e293b;
+      --ink-muted: #64748b;
+      --tooltip-bg: #0c4a6e;
+      --tooltip-ink: #f8fafc;
+      --shadow-sheet: 0 6px 24px rgba(12, 74, 110, 0.08);
+      --shadow-toc: 0 10px 26px rgba(12, 74, 110, 0.14);
+      --shadow-pop: 0 12px 26px rgba(12, 74, 110, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+      background-color: var(--sky-tint);
+      color: var(--ink-reading);
+      line-height: 1.85;
+    }
+
+    /* Soft Rounded Top Bar */
+    .top-bar-wrap {
+      max-width: 1220px;
+      margin: 14px auto 0;
+      padding: 0 18px;
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+    }
+
+    header.site-header {
+      background: linear-gradient(135deg, var(--sky-deep) 0%, var(--sky-primary) 65%, var(--sky-accent) 100%);
+      padding: 10px 22px;
+      color: var(--paper-white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.18);
+    }
+
+    header.site-header h1 {
+      font-size: 1.25em;
+      font-weight: bold;
+    }
+
+    header.site-header a {
+      color: var(--paper-white);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header.site-header a:hover {
+      text-decoration: underline;
+    }
+
+    header.site-header img {
+      width: 38px;
+      height: 38px;
+      max-width: 128px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: var(--paper-white);
+    }
+
+    /* Stage with centered narrow reading sheet & slightly overlapping TOC sidebar */
+    .reader-stage {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      margin: 32px auto 56px;
+      padding: 0 16px;
+    }
+
+    /* Slightly smaller TOC sidebar overlapping left margin of the text panel */
+    .toc-sidebar {
+      width: 18.5%;
+      min-width: 185px;
+      max-height: 54vh;
+      margin-top: 44px;
+      margin-right: -32px; /* Overlaps the left edge of .reader-sheet without reaching text */
+      position: sticky;
+      top: 96px;
+      overflow-y: auto;
+      background-color: var(--sky-wash);
+      border: 1px solid var(--sky-border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      box-shadow: var(--shadow-toc);
+      z-index: 20;
+      font-size: 0.9em;
+    }
+
+    .toc-sidebar h3 {
+      font-size: 14px;
+      color: var(--sky-deep);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--sky-primary);
+    }
+
+    .toc-sidebar ul {
+      list-style: none;
+    }
+
+    .toc-sidebar a {
+      color: var(--ink-reading);
+      text-decoration: none;
+      display: block;
+      border-radius: 5px;
+      transition: background-color 0.18s ease, color 0.18s ease;
+      line-height: 1.35;
+    }
+
+    .toc-sidebar a:hover {
+      background-color: var(--paper-white);
+      color: var(--sky-primary);
+    }
+
+    .index-title-l1 {
+      font-size: 12.5px;
+      font-weight: bold;
+      margin-top: 8px;
+      margin-bottom: 3px;
+    }
+
+    .index-title-l1 > a {
+      padding: 5px 6px;
+      color: var(--sky-deep);
+    }
+
+    .index-sub-list {
+      padding-left: 10px;
+      border-left: 2px solid var(--sky-accent);
+      margin-left: 6px;
+      margin-bottom: 6px;
+    }
+
+    .index-title-l2 {
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .index-title-l2 > a {
+      padding: 3px 6px;
+      color: var(--ink-muted);
+    }
+
+    /* Centered, compact white reading panel with generous outer proportions */
+    .reader-sheet {
+      width: 54%;
+      min-width: 320px;
+      background-color: var(--paper-white);
+      border: 1px solid var(--sky-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sheet);
+      padding: 38px 42px 38px 54px; /* Extra left padding clears the overlapping TOC box */
+      position: relative;
+      z-index: 10;
+    }
+
+    .chapter-header {
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--sky-border);
+    }
+
+    .chapter-header h1 {
+      font-size: 24px;
+      color: var(--sky-deep);
+      letter-spacing: 1px;
+    }
+
+    .story-body p {
+      margin-bottom: 16px;
+      text-align: justify;
+      font-size: 15.5px;
+    }
+
+    /* Inline Hover Tooltips */
+    .tooltip-text {
+      position: relative;
+      display: inline-block;
+      color: var(--sky-primary);
+      cursor: pointer;
+    }
+
+    .tooltip-text:hover {
+      text-decoration: underline;
+    }
+
+    .tooltip-text .tooltip-box {
+      visibility: hidden;
+      opacity: 0;
+      width: max-content;
+      max-width: 300px;
+      background-color: var(--tooltip-bg);
+      color: var(--tooltip-ink);
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 8px;
+
+      /* Reset inherited heading/superscript styles */
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+      font-weight: normal !important;
+      font-style: normal !important;
+      white-space: normal;
+
+      position: absolute;
+      z-index: 999;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      box-shadow: var(--shadow-pop);
+    }
+
+    .tooltip-text .tooltip-box::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: var(--tooltip-bg) transparent transparent transparent;
+    }
+
+    .tooltip-text:hover .tooltip-box {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Footnotes Block */
+    .footnotes {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--sky-border);
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .footnotes p {
+      margin-bottom: 10px;
+    }
+
+    /* Bottom Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--sky-border);
+    }
+
+    .pagination a {
+      display: inline-block;
+      padding: 9px 18px;
+      background-color: var(--sky-tint);
+      color: var(--sky-primary);
+      border: 1px solid var(--sky-border);
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: bold;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .pagination a:hover {
+      background-color: var(--sky-primary);
+      color: var(--paper-white);
+      border-color: var(--sky-primary);
+    }
+
+    @media (max-width: 960px) {
+      .reader-stage {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toc-sidebar {
+        width: 100%;
+        max-height: 240px;
+        margin-top: 0;
+        margin-right: 0;
+        margin-bottom: 18px;
+        position: static;
+      }
+
+      .reader-sheet {
+        width: 100%;
+        padding: 28px 22px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header.site-header {
+        border-radius: 20px;
+        padding: 10px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MODULE 1: SOFT ROUNDED TOP HEADER -->
+  <div class="top-bar-wrap">
+    <header class="site-header">
+      <nav>
+        <h1><a href="/Vault/"><img src="Khaeoz.png" alt="Kh">Khaeoz_Theory</a></h1>
+      </nav>
+    </header>
+  </div>
+
+  <div class="reader-stage">
+
+    <!-- MODULE 2: COMPACT OVERLAPPING TABLE OF CONTENTS SIDEBAR -->
+    <aside class="toc-sidebar">
+      <h3>目录索引</h3>
+      <ul>
+	<li class="index-title-l1">
+	<a href = "main_2_0.html">第二章 划过时间的长河</a>
+	</li>
+
+	<li class="index-title-l1">
+	<a href = "main_2_1.html">第一幕 献给昨日的花朵</a>
+	<ul class="index-sub-list">
+		<li class="index-title-l2"><a href=main_2_1_0.html>？</a></li>
+		<li class="index-title-l2"><a href=main_2_1_1.html>■</a></li>
+		<li class="index-title-l2"><a href=main_2_1_2.html>三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_3.html>四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_4.html>五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_5.html>六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_6.html>七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_7.html>八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_8.html>九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_9.html>十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_10.html>十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_11.html>十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_12.html>十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_13.html>十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_14.html>十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_15.html>十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_16.html>十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_17.html>十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_18.html>十九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_19.html>二十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_20.html>二十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_21.html>二十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_22.html>二十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_23.html>二十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_24.html>二十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_25.html>二十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_26.html>二十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_27.html>二十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_28.html>二十九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_29.html>三十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_30.html>三十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_31.html>三十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_32.html>三十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_33.html>三十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_34.html>三十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_35.html>三十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_36.html>三十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_37.html>三十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_38.html>三十九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_39.html>四十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_40.html>四十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_41.html>四十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_42.html>四十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_43.html>四十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_44.html>四十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_45.html>四十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_46.html>四十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_47.html>四十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_48.html>四十九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_49.html>五十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_50.html>五十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_51.html>五十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_52.html>五十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_53.html>五十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_54.html>五十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_55.html>五十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_56.html>五十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_57.html>五十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_58.html>五十九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_59.html>六十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_60.html>六十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_61.html>六十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_62.html>六十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_63.html>六十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_64.html>六十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_65.html>六十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_66.html>六十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_67.html>六十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_68.html>六十九</a></li>
+	</ul>
+	</li>
+
+	<li class="index-title-l1">
+	<a href = "main_2_2.html">第二幕 高塔向天空坠落</a>
+	<ul class="index-sub-list">
+		<li class="index-title-l2"><a href=main_2_2_0.html>一</a></li>
+		<li class="index-title-l2"><a href=main_2_2_1.html>二</a></li>
+		<li class="index-title-l2"><a href=main_2_2_2.html>三</a></li>
+		<li class="index-title-l2"><a href=main_2_2_3.html>四</a></li>
+		<li class="index-title-l2"><a href=main_2_2_4.html>五</a></li>
+		<li class="index-title-l2"><a href=main_2_2_5.html>六</a></li>
+		<li class="index-title-l2"><a href=main_2_2_6.html>七</a></li>
+		<li class="index-title-l2"><a href=main_2_2_7.html>八</a></li>
+		<li class="index-title-l2"><a href=main_2_2_8.html>九</a></li>
+		<li class="index-title-l2"><a href=main_2_2_9.html>十</a></li>
+		<li class="index-title-l2"><a href=main_2_2_10.html>十一【待补充】</a></li>
+		<li class="index-title-l2"><a href=main_2_2_11.html>十二【待会儿写】</a></li>
+		<li class="index-title-l2"><a href=main_2_2_12.html>十三</a></li>
+	</ul>
+	</li>
+
+
+      </ul>
+    </aside>
+
+    <!-- MODULE 3: CENTERED READING SHEET -->
+    <main class="reader-sheet">
+
+      <!-- 3A. Chapter Title -->
+      <header class="chapter-header">
+	<h1>二十七</h1>
+
+      </header>
+
+      <!-- 3B. Chapter Paragraphs -->
+      <article class="story-body">
+	<p>爱莉紧张地看向了鑫。“你确定吗？万一落点产生偏差——”</p>
+	<p>“不会有事的。相信我。”少女自信地回答道。月光在门上留下了两人的影子。少女她在房门上敲了一敲。“喂？请问俞飞鸿老师在吗？”</p>
+	<p>“嗯，来了！”门被推了开来，一位熟悉的男子出现在了少女眼前。男子衣冠不整，稍微理了下头发，用那金黄色的双眸打量着二人。“请问，你们两位是？”</p>
+	<p>“哇！真的是俞飞鸿老师诶！”鑫从背包里掏出了两本书。“俞飞鸿老师，我们是你的粉丝啊！”</p>
+	<p>俞飞鸿挠了挠头。“啊，原来是书迷啊。”他尴尬地笑了笑。“进来吧，好久没有粉丝来找过我了。进来坐坐吧。”</p>
+	<p><br></p>
+	<p>鑫和爱莉随着俞飞鸿走进了房间内。鑫在窗前停了下来，看向了耸立在两座城市之间的中央塔。</p>
+	<p>“你们两先去坐下来吧，我去拿点喝的。”他转身便走进了厨房。</p>
+	<p>少女和女孩在沙发的一侧坐了下来。“喂，应该不会出事吧？”爱莉问道。</p>
+	<p>鑫摇了摇头。“不会出事的。”</p>
+	<p>男子没过多久后便走了出来，手中拿着装了三个杯子的托盘。“美梦金柠苏打，请。”</p>
+	<p>爱莉接过了杯子。“那我们就不客气了。”</p>
+	<p>男子在二人对面的座椅上坐了下来。“诶，好久没有读者来探访过我了。住在混沌区里就是这样。即使是在这种大型空间站里也安静很多，不会被各种奇人异士打扰，不过坏处嘛，就是冷清了许多。”他看向了窗外，微微叹了一口气。“哦对了，你们肯定想要签名吧。”他从口袋拿出了一支笔，将桌子上二人的书拿了过去。“你们……名字？”</p>
+	<p>“我叫鑫。”鑫立刻回答道。“她叫爱莉。”</p>
+	<p>“嗯，谢谢。”他在两本书的空白页上寥寥地写下了几笔。“说起来，二位今天找到我应该不只是为了要签名的吧。”</p>
+	<p>“嗯，没错。”鑫点了点头，便从包里又翻了一本书出来。“这是在我们的故乡流行的一篇连载中的推理小说，故事的主角被卷入了一场连环杀人事件之中，一边逃亡，一边发掘事件的真相。小说剧情环环相扣，可是作者本人却在马上要写出解决篇前意外离世了。我们近日碰巧来到空间站，除了想要老师的签名，更是希望老师能帮我们补齐故事的真相。”</p>
+	<p>俞飞鸿点了点头。“原来如此，你们继续。”</p>
+	<p>“要说那杀人凶手，却也离奇。他似乎从未留下过任何痕迹，就在城市之中夺去了数十人的性命。”鑫继续说道。“监控之中从未留下他的痕迹。主角曾偶然得知了凶手的行凶之地，立刻全速赶往了现场，却在事后得知，在自己到达后没多久，出发地几百米外又出现了一名死者。主角和凶手似乎擦肩而过，但主角却未曾见过任何可疑人物。”鑫停了下来，喝了一口水。</p>
+	<p>“既然如此，答案似乎是凶手使用了另类的道路。”俞飞鸿总结道。“比如，城市的地下系统，并通过熟练的运用在案发现场之间穿梭。”</p>
+	<p>“我来回答这个问题吧。”爱莉说道。“粉丝群体中主流的想法正是凶手使用了城市的旧下水道系统——作者曾多次抛出了这个可能性，而这理论也有着较为完整的证据链支撑着。唯一的问题是，城市旧下水道系统的图纸早就被丢失在历史的长河中了。凶手似乎不可能在其中来去自如。在现阶段，无论什么证据都无法绕过这一巨大的坎。”</p>
+	<p>俞飞鸿思索了一会儿，便站了起来，看向了窗外的高塔。那连接着天与地，地与天的高塔。“二位，不是我的书迷吧。”</p>
+	<p>“诶呀，被发现了啊。”鑫尴尬地笑了笑。“真不愧是俞飞鸿老师呢。”</p>
+	<p>“二位的演技还是过于拙劣，你们带来的书本也是崭新的，毫无翻阅的痕迹。我接过书的时候也没有向我说明哪本是谁的。”他叹了口气。“更何况，你们讲述的更是我再清楚不过的案件了。”他转过了头，将金黄色的双眸对准了沙发上的鑫与爱莉。“你们，是为了KLB- IV的连环杀人事件而来吧。”</p>
+	<p>爱莉稍微肘了一下坐在身边的鑫。“我就说会被看穿吧。”</p>
+	<p>“是的。我们的朋友多年前来到了KLB-IV后就失去了音讯。后来，我们在翻阅档案时在受害者名单上找到了她的名字。”鑫的眼神犀利了起来。“我们希望能解决这桩疑案，借此为朋友报仇。”</p>
+	<p>俞飞鸿又叹了口气。“你们知道前路过于坎坷吧。”</p>
+	<p>二人点了点头。“所以我们才会来找到老师您嘛，毕竟您是警卫队里这桩案件的调查顾问，不是吗？”</p>
+	<p>“你们的猜测没错。目前警卫队的调查组之间，主流猜测的确是凶手使用了KLB-IV的下水道系统。”他又喝了一口水。“不过，也如你们所说的一样，就连警卫队的档案之中也没有下水道系统的图纸——他是如何自如地在其间穿梭的仍是一个谜。更何况，随着时间的推移，越来越多人开始猜测凶手并非人类了。毕竟，连环杀人事件可是在KLB-IV建立之初就开始的案件，那已经是一千多年以前了。如果，对方并非人类的话，那我们的这一切推测便都毫无意义了。”</p>
+	<p>“我还有个问题。”鑫在沉默了许久后继续道。“众所周知，在KLB-IV，虚构能量无法被正常驱动。然而，根据档案记载，受害者似乎都是或多或少能够驱动虚构能量的人。这一点令我非常不解。”</p>
+	<p>俞飞鸿捂住了下巴，思索了一阵。“原来如此，二位或许不知，即使是在这里，虚构能量会因为能驱动虚构能量的存在而产生细微的波动。”他看向了坐在沙发上的两位女孩。“就比如现在，我的终端在告诉我你们两人并非正常人。”他重新坐了下来，看向了窗外。“如果你们想找到线索的话，或许可以去空间站外沿去寻找，毕竟市中心早就被我们翻得底朝天了。”</p>
+	<p>鑫抬起了一根眉毛。“这是你作为搜查顾问的建议呢，还是……作为凶手的建议呢？”</p>
+	<p>“你什么——”</p>
+	<p>“别装傻了。”鑫回答道。“发起今日下午港口的全面检查，以及傍晚尾随了我们两人五条街的，都是你吧。”</p>
+	<p>“诶呀，被发现了？”他站了起来，口中发出了瘆人的笑声。“被发现了？奇怪，你们到底怎么发现的？我明明觉得藏的很好啊。”</p>
+	<p>“你这样直接承认，就不怕我们直接告诉警卫队？”</p>
+	<p>“你们知道为什么现在自己还活着吗？”他问道。“因为你们赌对了。我自然不可能在自己家中把你们给谋害了。但，别以为你们就能活着见到警卫队。只要还在空间站上，你们就逃不出我的掌心。”</p>
+	<p>鑫和爱莉站了起来，向门口走去。“是吗？你要打赌吗？就赌……我们能活着见到警卫队？”</p>
+	<p>“慢走不送。”</p>
+	<p>“你前面似乎一直在往窗外看。所以，中央塔里果真有什么不为人知的秘密？”</p>
+	<p>他笑了笑。“如果你们是这么认为的话，那你们可以试试去找找。”</p>
+	<p>爱莉推开了门。“对了，我还有一个问题。为何，死者身上都毫无挣扎的痕迹？你是如何做到的？”</p>
+	<p>俞飞鸿冷冷地看着二人。“你想知道吗？我现在就可以演示给你看。”</p>
+
+      </article>
+
+      <!-- 3C. Footnotes Block -->
+      <section class="footnotes" aria-label="注释">
+        <!-- footnotes -->
+      </section>
+
+      <!-- 3D. Chapter Navigation -->
+      <nav class="pagination" aria-label="章节翻页">
+<a href = "main_2_1_25.html">&laquo; 上一段</a>
+<a href = "main_2_1_27.html">下一段 &raquo;</a>
+      </nav>
+
+    </main>
+  </div>

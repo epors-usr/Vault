@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>「星空下的你，如今在做什么？」中卷</title>
+  <link rel="icon" type="image/x-icon" href="Khaeoz.png">
+  <style>
+    :root {
+      --sky-deep: #0c4a6e;
+      --sky-primary: #0284c7;
+      --sky-accent: #38bdf8;
+      --sky-tint: #f0f9ff;
+      --sky-wash: #e0f2fe;
+      --sky-border: #bae6fd;
+      --paper-white: #ffffff;
+      --ink-reading: #1e293b;
+      --ink-muted: #64748b;
+      --tooltip-bg: #0c4a6e;
+      --tooltip-ink: #f8fafc;
+      --shadow-sheet: 0 6px 24px rgba(12, 74, 110, 0.08);
+      --shadow-toc: 0 10px 26px rgba(12, 74, 110, 0.14);
+      --shadow-pop: 0 12px 26px rgba(12, 74, 110, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+      background-color: var(--sky-tint);
+      color: var(--ink-reading);
+      line-height: 1.85;
+    }
+
+    /* Soft Rounded Top Bar */
+    .top-bar-wrap {
+      max-width: 1220px;
+      margin: 14px auto 0;
+      padding: 0 18px;
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+    }
+
+    header.site-header {
+      background: linear-gradient(135deg, var(--sky-deep) 0%, var(--sky-primary) 65%, var(--sky-accent) 100%);
+      padding: 10px 22px;
+      color: var(--paper-white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.18);
+    }
+
+    header.site-header h1 {
+      font-size: 1.25em;
+      font-weight: bold;
+    }
+
+    header.site-header a {
+      color: var(--paper-white);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header.site-header a:hover {
+      text-decoration: underline;
+    }
+
+    header.site-header img {
+      width: 38px;
+      height: 38px;
+      max-width: 128px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: var(--paper-white);
+    }
+
+    /* Stage with centered narrow reading sheet & slightly overlapping TOC sidebar */
+    .reader-stage {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      margin: 32px auto 56px;
+      padding: 0 16px;
+    }
+
+    /* Slightly smaller TOC sidebar overlapping left margin of the text panel */
+    .toc-sidebar {
+      width: 18.5%;
+      min-width: 185px;
+      max-height: 54vh;
+      margin-top: 44px;
+      margin-right: -32px; /* Overlaps the left edge of .reader-sheet without reaching text */
+      position: sticky;
+      top: 96px;
+      overflow-y: auto;
+      background-color: var(--sky-wash);
+      border: 1px solid var(--sky-border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      box-shadow: var(--shadow-toc);
+      z-index: 20;
+      font-size: 0.9em;
+    }
+
+    .toc-sidebar h3 {
+      font-size: 14px;
+      color: var(--sky-deep);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--sky-primary);
+    }
+
+    .toc-sidebar ul {
+      list-style: none;
+    }
+
+    .toc-sidebar a {
+      color: var(--ink-reading);
+      text-decoration: none;
+      display: block;
+      border-radius: 5px;
+      transition: background-color 0.18s ease, color 0.18s ease;
+      line-height: 1.35;
+    }
+
+    .toc-sidebar a:hover {
+      background-color: var(--paper-white);
+      color: var(--sky-primary);
+    }
+
+    .index-title-l1 {
+      font-size: 12.5px;
+      font-weight: bold;
+      margin-top: 8px;
+      margin-bottom: 3px;
+    }
+
+    .index-title-l1 > a {
+      padding: 5px 6px;
+      color: var(--sky-deep);
+    }
+
+    .index-sub-list {
+      padding-left: 10px;
+      border-left: 2px solid var(--sky-accent);
+      margin-left: 6px;
+      margin-bottom: 6px;
+    }
+
+    .index-title-l2 {
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .index-title-l2 > a {
+      padding: 3px 6px;
+      color: var(--ink-muted);
+    }
+
+    /* Centered, compact white reading panel with generous outer proportions */
+    .reader-sheet {
+      width: 54%;
+      min-width: 320px;
+      background-color: var(--paper-white);
+      border: 1px solid var(--sky-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sheet);
+      padding: 38px 42px 38px 54px; /* Extra left padding clears the overlapping TOC box */
+      position: relative;
+      z-index: 10;
+    }
+
+    .chapter-header {
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--sky-border);
+    }
+
+    .chapter-header h1 {
+      font-size: 24px;
+      color: var(--sky-deep);
+      letter-spacing: 1px;
+    }
+
+    .story-body p {
+      margin-bottom: 16px;
+      text-align: justify;
+      font-size: 15.5px;
+    }
+
+    /* Inline Hover Tooltips */
+    .tooltip-text {
+      position: relative;
+      display: inline-block;
+      color: var(--sky-primary);
+      cursor: pointer;
+    }
+
+    .tooltip-text:hover {
+      text-decoration: underline;
+    }
+
+    .tooltip-text .tooltip-box {
+      visibility: hidden;
+      opacity: 0;
+      width: max-content;
+      max-width: 300px;
+      background-color: var(--tooltip-bg);
+      color: var(--tooltip-ink);
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 8px;
+
+      /* Reset inherited heading/superscript styles */
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+      font-weight: normal !important;
+      font-style: normal !important;
+      white-space: normal;
+
+      position: absolute;
+      z-index: 999;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      box-shadow: var(--shadow-pop);
+    }
+
+    .tooltip-text .tooltip-box::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: var(--tooltip-bg) transparent transparent transparent;
+    }
+
+    .tooltip-text:hover .tooltip-box {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Footnotes Block */
+    .footnotes {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--sky-border);
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .footnotes p {
+      margin-bottom: 10px;
+    }
+
+    /* Bottom Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--sky-border);
+    }
+
+    .pagination a {
+      display: inline-block;
+      padding: 9px 18px;
+      background-color: var(--sky-tint);
+      color: var(--sky-primary);
+      border: 1px solid var(--sky-border);
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: bold;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .pagination a:hover {
+      background-color: var(--sky-primary);
+      color: var(--paper-white);
+      border-color: var(--sky-primary);
+    }
+
+    @media (max-width: 960px) {
+      .reader-stage {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toc-sidebar {
+        width: 100%;
+        max-height: 240px;
+        margin-top: 0;
+        margin-right: 0;
+        margin-bottom: 18px;
+        position: static;
+      }
+
+      .reader-sheet {
+        width: 100%;
+        padding: 28px 22px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header.site-header {
+        border-radius: 20px;
+        padding: 10px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MODULE 1: SOFT ROUNDED TOP HEADER -->
+  <div class="top-bar-wrap">
+    <header class="site-header">
+      <nav>
+        <h1><a href="/Vault/"><img src="Khaeoz.png" alt="Kh">Khaeoz_Theory</a></h1>
+      </nav>
+    </header>
+  </div>
+
+  <div class="reader-stage">
+
+    <!-- MODULE 2: COMPACT OVERLAPPING TABLE OF CONTENTS SIDEBAR -->
+    <aside class="toc-sidebar">
+      <h3>目录索引</h3>
+      <ul>
+	<li class="index-title-l1">
+	<a href = "main_2_0.html">第二章 划过时间的长河</a>
+	</li>
+
+	<li class="index-title-l1">
+	<a href = "main_2_1.html">第一幕 献给昨日的花朵</a>
+	<ul class="index-sub-list">
+		<li class="index-title-l2"><a href=main_2_1_0.html>？</a></li>
+		<li class="index-title-l2"><a href=main_2_1_1.html>■</a></li>
+		<li class="index-title-l2"><a href=main_2_1_2.html>三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_3.html>四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_4.html>五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_5.html>六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_6.html>七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_7.html>八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_8.html>九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_9.html>十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_10.html>十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_11.html>十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_12.html>十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_13.html>十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_14.html>十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_15.html>十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_16.html>十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_17.html>十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_18.html>十九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_19.html>二十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_20.html>二十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_21.html>二十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_22.html>二十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_23.html>二十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_24.html>二十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_25.html>二十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_26.html>二十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_27.html>二十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_28.html>二十九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_29.html>三十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_30.html>三十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_31.html>三十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_32.html>三十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_33.html>三十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_34.html>三十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_35.html>三十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_36.html>三十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_37.html>三十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_38.html>三十九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_39.html>四十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_40.html>四十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_41.html>四十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_42.html>四十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_43.html>四十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_44.html>四十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_45.html>四十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_46.html>四十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_47.html>四十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_48.html>四十九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_49.html>五十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_50.html>五十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_51.html>五十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_52.html>五十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_53.html>五十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_54.html>五十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_55.html>五十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_56.html>五十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_57.html>五十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_58.html>五十九</a></li>
+		<li class="index-title-l2"><a href=main_2_1_59.html>六十</a></li>
+		<li class="index-title-l2"><a href=main_2_1_60.html>六十一</a></li>
+		<li class="index-title-l2"><a href=main_2_1_61.html>六十二</a></li>
+		<li class="index-title-l2"><a href=main_2_1_62.html>六十三</a></li>
+		<li class="index-title-l2"><a href=main_2_1_63.html>六十四</a></li>
+		<li class="index-title-l2"><a href=main_2_1_64.html>六十五</a></li>
+		<li class="index-title-l2"><a href=main_2_1_65.html>六十六</a></li>
+		<li class="index-title-l2"><a href=main_2_1_66.html>六十七</a></li>
+		<li class="index-title-l2"><a href=main_2_1_67.html>六十八</a></li>
+		<li class="index-title-l2"><a href=main_2_1_68.html>六十九</a></li>
+	</ul>
+	</li>
+
+	<li class="index-title-l1">
+	<a href = "main_2_2.html">第二幕 高塔向天空坠落</a>
+	<ul class="index-sub-list">
+		<li class="index-title-l2"><a href=main_2_2_0.html>一</a></li>
+		<li class="index-title-l2"><a href=main_2_2_1.html>二</a></li>
+		<li class="index-title-l2"><a href=main_2_2_2.html>三</a></li>
+		<li class="index-title-l2"><a href=main_2_2_3.html>四</a></li>
+		<li class="index-title-l2"><a href=main_2_2_4.html>五</a></li>
+		<li class="index-title-l2"><a href=main_2_2_5.html>六</a></li>
+		<li class="index-title-l2"><a href=main_2_2_6.html>七</a></li>
+		<li class="index-title-l2"><a href=main_2_2_7.html>八</a></li>
+		<li class="index-title-l2"><a href=main_2_2_8.html>九</a></li>
+		<li class="index-title-l2"><a href=main_2_2_9.html>十</a></li>
+		<li class="index-title-l2"><a href=main_2_2_10.html>十一【待补充】</a></li>
+		<li class="index-title-l2"><a href=main_2_2_11.html>十二【待会儿写】</a></li>
+		<li class="index-title-l2"><a href=main_2_2_12.html>十三</a></li>
+	</ul>
+	</li>
+
+
+      </ul>
+    </aside>
+
+    <!-- MODULE 3: CENTERED READING SHEET -->
+    <main class="reader-sheet">
+
+      <!-- 3A. Chapter Title -->
+      <header class="chapter-header">
+	<h1>四十一</h1>
+
+      </header>
+
+      <!-- 3B. Chapter Paragraphs -->
+      <article class="story-body">
+	<p>鑫推开了飞船的舱门。“我们回来了。”</p>
+	<p>“哦，你们笔录做好了啊？”弈将头从驾驶舱中探了出来。“我在检查飞船状态，马上就好了。你们那里怎么样了？”</p>
+	<p>“嗯，也就那样吧。”鑫回答道。她整个人瘫在了沙发上。“俞飞鸿那人自尽后抢救无效，就那样死了。警卫队稍微问了一些我们关于案件的问题就放我们走了。”</p>
+	<p>爱莉这时从走廊的另一头走了进来。</p>
+	<p>“哦对了，我还没和你们说过吧？爱莉说想和我们一起前往混沌区深处，所以从今天起她也是我们这里的一员了。”</p>
+	<p>昱兴奋地鼓了鼓掌。“哦哦哦！欢迎。”</p>
+	<p>弈皱了皱眉。“爱莉，你清楚此行的危险性吧？即使如此，你也希望和我们同行吗？”</p>
+	<p>“嗯，我当然知道。”爱莉用坚定的眼神看向了他。“即使如此，我也愿意。”</p>
+	<p>“是吗？”弈耸了耸肩。他站了起来，从回来的三人面前走过。“鑫，你和乐来确定一下下一站，我先回房间去了。”他在舱门前停了下来。“对了，鑫——待会儿来找我一下。我有很重要的事要和你说。”他关上了舱门。</p>
+	<p><br></p>
+	<p>“到头来，还是没有搞清嘛。”鑫叹了口气。</p>
+	<p>“怎么了？”爱莉问道。</p>
+	<p>“我想，鑫在说寿命问题吧。”乐依然看着眼前的星图，没有回头。“KLB-IV的连环杀人事件从千年前就开始了，但目前人类的寿命上限仍在七八百年左右。考虑到事件几乎不间断地发生，我们基本可以排除凶手使用了休眠等方式延长寿命，但这样反而就无法解释为什么他活了那么久了。”</p>
+	<p>鑫点了点头。“没错。从俞飞鸿身上也没找到什么特殊的东西。”她摇了摇头。“不过，如果进行解刨的话，估计会找到原因吧。”</p>
+	<p>三人静静地望着黑夜之中的星辰。在没有跃迁网络的混沌区之中，世界与世界之间的距离被无限放大。</p>
+	<p>“对了，弈他前面……”鑫拿出了终端，打开了通讯频道。“弈，你前面是找我什么事？”</p>
+	<p>通讯频道内毫无反应。</p>
+	<p>“奇怪……睡了吗？弈！你前面找我什么事？”</p>
+	<p>“不对劲。他这时候应该还没睡才对。”乐回答道。他看了眼驾驶座上的终端。“而且……过道上的监控也灭了。”</p>
+	<p>鑫皱了下眉头。“坏了吗？”她从座位上站了起来，向门口走去。“我去看看。”一股寒意透过了全身。<i>诶？监控坏了？</i>她的脚步逐渐慢了下来。胸口麻麻的。</p>
+	<p>“鑫！当心！”</p>
+	<p>失重感。少女的身体向后倒去。倒去。时间仿佛慢了下来，眼前一片漆黑。她听到了舱门破碎的声音。她听到了尖叫。听到了尖叫。</p>
+	<p>滚烫的液体流过了她的颈部。鑫睁开了眼。血。鲜血。滚烫的鲜血。鲜血染红了她的裙子。爱莉倒在了她的身上，不再动弹。她的背部被血液彻底浸透。</p>
+	<p>“爱莉！爱莉！”</p>
+	<p>“没能一击毙命啊。真是可惜呢。”外边传来熟悉的，骇人的笑声。“接下来，就是你了。”</p>
+	<p>鑫顿时定住了。“为什么……为什么……”少女的大脑一片空白，她不知道该怎么做，该如何是好。熟悉的双枪出现在了她颤抖的双手中。她下意识地将其对准了门外的男子，扣动了扳机。</p>
+	<p>“鑫！当心！这下能确定了，他肯定不是人类。”乐，在她身旁蹲了下来，抓住了少女的肩膀。</p>
+	<p>男子向下倒去，随后又逐渐立了起来。粘稠的黑色液体滴到了船舱的地板上。男子站了起来，看向了仍坐在地上的鑫。</p>
+	<p>“使……骸……？”鑫瞪大了双眼。“为什么会有……人形的使骸？”</p>
+	<p>粘稠的液体沿着男子的身体向上流去，补全了胸口的窟窿。“诶呀呀，这次又被发现了呢。当时真的很惊险呢：如果你们选择破坏密室里的那颗核心的话，这一切的结局就不一样了。”</p>
+	<p>鑫再一次将枪口对准了男子。“你……你！你把他们兄妹二人怎么样了？”</p>
+	<p>“那还用问吗？”</p>
+	<p>鑫的手颤抖着，却迟迟没有按下扳机。男子一步步向前走来，手上紧握着金黄色的匕首。</p>
+	<p>一道紫色的门出现在了男子的身后。“鑫！就是现在！”</p>
+	<p>沉重的浮游炮出现在了少女身前。蓝色的光柱击穿了不断逼近的男子。他向后倒去，倒进了门中，不见踪影。</p>
+	<p>乐搭住了少女的肩膀。“鑫，深呼吸。一，二。一，二。”他轻轻地拍了拍少女的脸蛋。“我这就去看看他们兄妹二人的状况。你帮爱莉止住血；飞船已经以最快速度向KLB-IV前去了！一定要让她撑到那个时候！”</p>
+	<p>鑫站了起来，扯下了裙摆的布料，将其压在了爱莉的胸口上。“爱莉，爱莉。醒醒！醒醒！”</p>
+	<p>爱莉睁开了双眼，向上看去，看着鑫的脸庞。“鑫啊。太好了……你还活着。”</p>
+	<p>“爱莉，没事的。我们马上就到KLB-IV了。撑住啊。”</p>
+	<p>爱莉伸出了手，用染血的双手抓住了鑫的双臂。“鑫，我这次，终于救下你了。没事了，没事了，都结束了……”</p>
+	<p>“别说了！我们马上就到了……”泪水沿着少女的脸颊流下。“我们马上就到了……”</p>
+	<p>爱莉松开了手。“谢谢你，鑫。真的……谢谢你。”她向天花板看去，望着更远的地方。几滴泪水也滴了出来。“真的，好漂亮啊。啊，如果有机会的话，真想去看看你所描绘出来的景色啊。”她闭上了双眼。</p>
+	<p>“爱莉！爱莉！爱莉……”少女低下了头。泪水流得更猛了。“不要丢下我。不要……”手中的布早已被鲜血浸染。“不要……不能……”蓝色的光芒逐渐汇聚在了少女的胸前。她仿佛看到了自己伸出了手，抓住了什么。“不能就这样结束……不能，还不能，还有好多■■■■■■■■</p>
+
+      </article>
+
+      <!-- 3C. Footnotes Block -->
+      <section class="footnotes" aria-label="注释">
+        <!-- footnotes -->
+      </section>
+
+      <!-- 3D. Chapter Navigation -->
+      <nav class="pagination" aria-label="章节翻页">
+<a href = "main_2_1_39.html">&laquo; 上一段</a>
+<a href = "main_2_1_41.html">下一段 &raquo;</a>
+      </nav>
+
+    </main>
+  </div>
